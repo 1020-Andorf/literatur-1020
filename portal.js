@@ -648,7 +648,7 @@
         // Device and knowledge descriptions may mix plain text with legacy HTML
         // (e.g. text + <br><div>...). Sanitize and render the complete fragment,
         // not only fragments that begin with a tag.
-        if(/<\/?(?:p|div|br|ul|ol|li|h[2-4]|blockquote|figure|font|span|strong|b|em|i|u|a|img)\b[^>]*>/i.test(String(raw||'')))return ost570CleanHtml(raw);
+        if(/<\/?(?:p|div|br|ul|ol|li|h[1-6]|blockquote|figure|font|span|strong|b|em|i|u|a|img|table|tr|td|th|hr|s|sub|sup)\b[^>]*>/i.test(String(raw||'')))return ost570CleanHtml(raw);
         const lines = String(raw || '').split(/\r?\n/);
         let list = false;
         const out = [];
@@ -1183,10 +1183,11 @@
     // ------------------------------------------------------------------------
     function ost570CleanHtml(markup) {
         const input = document.createElement('template'); input.innerHTML = String(markup || '');
-        const allowed = new Set(['P','DIV','H2','H3','H4','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','A','IMG','FONT','SPAN']);
+        const allowed = new Set(['P','DIV','H2','H3','H4','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','A','IMG','FONT','SPAN','H1','H5','H6','S','STRIKE','SUB','SUP','HR','TABLE','THEAD','TBODY','TFOOT','TR','TH','TD','CAPTION','PRE','CODE']);
         function clean(node) {
             if (node.nodeType === 3) return document.createTextNode(node.textContent);
             if (node.nodeType !== 1) return document.createDocumentFragment();
+            if (['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH'].includes(node.tagName)) return document.createDocumentFragment();
             const tag = allowed.has(node.tagName) ? node.tagName.toLowerCase() : 'span';
             const el = document.createElement(tag);
             if (tag === 'a') { try {const u = new URL(node.getAttribute('href') || '', location.href); if (['https:','http:'].includes(u.protocol)) {el.href=u.href;el.rel='noopener noreferrer';el.target='_blank';}} catch(e){} }
@@ -1194,13 +1195,18 @@
             if (tag === 'font') { const face=node.getAttribute('face');if(['Arial','Georgia','Verdana','Times New Roman','Courier New'].includes(face))el.setAttribute('face',face);const size=Number(node.getAttribute('size'));if(size>=1&&size<=7)el.setAttribute('size',String(size));const color=node.getAttribute('color')||'';if(/^#[a-f0-9]{6}$/i.test(color))el.setAttribute('color',color);}
             // Safe, whitelisted CSS for rich text: no arbitrary style URLs or layout overrides.
             const colorOk=v=>/^#[a-f0-9]{3,8}$/i.test(v)||/^rgba?\(\s*[\d.,%\s]+\)$/i.test(v);
-            if(['p','div','span','h2','h3','h4','li','blockquote'].includes(tag)){
+            if(['p','div','span','h1','h2','h3','h4','h5','h6','li','blockquote','td','th','table','b','strong','i','em','u','s','font'].includes(tag)){
+              if(['normal','bold','400','500','600','700','800','900'].includes(node.style.fontWeight))el.style.fontWeight=node.style.fontWeight;
+              if(['normal','italic'].includes(node.style.fontStyle))el.style.fontStyle=node.style.fontStyle;
+              if(['underline','line-through','none','underline line-through'].includes(node.style.textDecorationLine))el.style.textDecorationLine=node.style.textDecorationLine;
               if(colorOk(node.style.color))el.style.color=node.style.color;
               if(colorOk(node.style.backgroundColor))el.style.backgroundColor=node.style.backgroundColor;
               if(['left','center','right','justify'].includes(node.style.textAlign))el.style.textAlign=node.style.textAlign;
               if(/^(?:[8-9]|[1-4]\d|50)px$/.test(node.style.fontSize))el.style.fontSize=node.style.fontSize;
               const family=node.style.fontFamily.replace(/["']/g,'');if(['Arial','Georgia','Verdana','Times New Roman','Courier New'].includes(family))el.style.fontFamily=family;
             }
+            if(['td','th'].includes(tag)){for(const attr of ['colspan','rowspan']){const n=Number(node.getAttribute(attr));if(n>1&&n<=20)el.setAttribute(attr,String(n));}}
+            if(/^(?:[1-9]\d?|[1-4]\d\d)px$/.test(node.style.marginLeft))el.style.marginLeft=node.style.marginLeft;
             if (node.dataset?.callout && ['danger','info','note','success'].includes(node.dataset.callout)) el.dataset.callout=node.dataset.callout;
             for (const child of [...node.childNodes]) el.appendChild(clean(child));
             return el;
@@ -1209,7 +1215,7 @@
         for(const node of [...input.content.childNodes]) wrap.appendChild(clean(node));
         return wrap.innerHTML;
     }
-        const ost573Toolbar = () => `<div class="ost573-toolbar" role="toolbar" aria-label="Text formatieren"><button type="button" data-rt="bold" title="Fett"><b>F</b></button><button type="button" data-rt="italic" title="Kursiv"><i>K</i></button><button type="button" data-rt="underline" title="Unterstrichen"><u>U</u></button><button type="button" data-rt="insertUnorderedList" title="Aufzählung">• Liste</button><button type="button" data-rt="insertOrderedList" title="Nummerierung">1. Liste</button><button type="button" data-rt="formatBlock" data-val="H3" title="Überschrift">H3</button><button type="button" data-rt="formatBlock" data-val="P" title="Normaler Absatz">Absatz</button><select data-rt-font aria-label="Schriftart"><option value="">Schriftart</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option></select><select data-rt-size aria-label="Schriftgröße"><option value="">Größe</option><option value="2">Klein</option><option value="3">Normal</option><option value="4">Groß</option><option value="5">Sehr groß</option></select><label class="ost583-color-label" title="Textfarbe">Text <input type="color" value="#193c55" data-rt-color aria-label="Textfarbe"></label><label class="ost583-color-label" title="Hintergrundfarbe">Marker <input type="color" value="#fff4a7" data-rt-highlight aria-label="Text hervorheben"></label><button type="button" data-rt-link>Link</button><button type="button" data-rt-img>Bild-URL</button><label class="ost583-rich-upload">Bild hochladen<input type="file" accept="image/jpeg,image/png,image/webp" data-rt-upload></label><span class="ost583-rt-status" data-rt-status aria-live="polite"></span></div>`;
+        const ost573Toolbar = () => `<div class="ost573-toolbar" role="toolbar" aria-label="Text formatieren"><button type="button" data-rt="undo" title="Rückgängig (Strg+Z)">↶</button><button type="button" data-rt="redo" title="Wiederholen">↷</button><span class="ac-rt-sep"></span><button type="button" data-rt="bold" title="Fett"><b>F</b></button><button type="button" data-rt="italic" title="Kursiv"><i>K</i></button><button type="button" data-rt="underline" title="Unterstrichen"><u>U</u></button><button type="button" data-rt="strikeThrough" title="Durchgestrichen"><s>abc</s></button><button type="button" data-rt="subscript" title="Tiefgestellt">x₂</button><button type="button" data-rt="superscript" title="Hochgestellt">x²</button><span class="ac-rt-sep"></span><button type="button" data-rt="insertUnorderedList" title="Aufzählung">• Liste</button><button type="button" data-rt="insertOrderedList" title="Nummerierung">1. Liste</button><select data-rt-block aria-label="Absatzformat"><option value="P">Absatz</option><option value="H2">Überschrift 1</option><option value="H3">Überschrift 2</option><option value="H4">Überschrift 3</option><option value="BLOCKQUOTE">Zitat</option><option value="PRE">Vorformatiert</option></select><select data-rt-font aria-label="Schriftart"><option value="">Schriftart</option><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Times New Roman">Times New Roman</option><option value="Courier New">Courier New</option></select><select data-rt-size aria-label="Schriftgröße"><option value="">Größe</option><option value="2">Klein</option><option value="3">Normal</option><option value="4">Groß</option><option value="5">Sehr groß</option></select><label class="ost583-color-label" title="Textfarbe">Text <input type="color" value="#193c55" data-rt-color aria-label="Textfarbe"></label><label class="ost583-color-label" title="Hintergrundfarbe">Marker <input type="color" value="#fff4a7" data-rt-highlight aria-label="Text hervorheben"></label><span class="ac-rt-sep"></span><button type="button" data-rt="justifyLeft" title="Linksbündig">☰ links</button><button type="button" data-rt="justifyCenter" title="Zentriert">☰ Mitte</button><button type="button" data-rt="justifyRight" title="Rechtsbündig">☰ rechts</button><button type="button" data-rt="justifyFull" title="Blocksatz">☰ Block</button><button type="button" data-rt="outdent" title="Einzug verringern">⇤</button><button type="button" data-rt="indent" title="Einzug erhöhen">⇥</button><button type="button" data-rt="removeFormat" title="Formatierung entfernen">T×</button><button type="button" data-rt-table>Tabelle</button><button type="button" data-rt="insertHorizontalRule" title="Trennlinie">―</button><button type="button" data-rt-link>Link</button><button type="button" data-rt="unlink" title="Link entfernen">Link lösen</button><button type="button" data-rt-img>Bild-URL</button><label class="ost583-rich-upload">Bild hochladen<input type="file" accept="image/jpeg,image/png,image/webp" data-rt-upload></label><span class="ost583-rt-status" data-rt-status aria-live="polite"></span></div>`;
         function ost573BindRich(host, editor){
             if(!host||!editor)return;
             let savedRange=null;
@@ -1219,6 +1225,9 @@
             ['keyup','mouseup','input','touchend'].forEach(kind=>editor.addEventListener(kind,capture));
             $$('[data-rt]',host).forEach(b=>{b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>apply(b.dataset.rt,b.dataset.val||null);});
             const font=$('[data-rt-font]',host),size=$('[data-rt-size]',host),color=$('[data-rt-color]',host),highlight=$('[data-rt-highlight]',host);
+            const block=$('[data-rt-block]',host);if(block)block.onchange=()=>apply('formatBlock',block.value);
+            const table=$('[data-rt-table]',host);if(table)table.onclick=()=>{const cols=Number(prompt('Spalten (1–10)','3'));if(!Number.isInteger(cols)||cols<1||cols>10)return;const rows=Number(prompt('Zeilen einschließlich Kopfzeile (1–20)','4'));if(!Number.isInteger(rows)||rows<1||rows>20)return;apply('insertHTML','<table><tbody>'+Array.from({length:rows},(_,i)=>'<tr>'+Array.from({length:cols},()=>i===0?'<th>Überschrift</th>':'<td><br></td>').join('')+'</tr>').join('')+'</tbody></table><p><br></p>');};
+            editor.addEventListener('paste',e=>{const html=e.clipboardData?.getData('text/html');if(html){e.preventDefault();document.execCommand('insertHTML',false,ost570CleanHtml(html));capture();}});
             if(font)font.onchange=e=>{if(e.target.value)apply('fontName',e.target.value);};
             if(size)size.onchange=e=>{if(e.target.value)apply('fontSize',e.target.value);};
             if(color)color.oninput=e=>apply('foreColor',e.target.value);

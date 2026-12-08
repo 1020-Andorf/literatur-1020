@@ -360,3 +360,38 @@ body.ost-academy .ac-form-message{min-height:1em}
 }
 @media(max-width:355px){body.ost-academy .ac-nav a{font-size:9.5px;padding-inline:1px}body.ost-academy .ac-chapter,body.ost-academy .ac-home-bottom .ac-chapter{padding:7px 5px;gap:4px}body.ost-academy .ac-chapter .ac-letter,body.ost-academy .ac-home-bottom .ac-chapter .ac-letter{width:25px;flex-basis:25px}}
 @media(prefers-reduced-motion:reduce){body.ost-academy *,body.ost-academy *::before,body.ost-academy *::after{transition:none!important;scroll-behavior:auto!important}}
+
+/* 710: unified chapter library and focused writing workspace */
+body.ost-academy .ac-library-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px;flex-wrap:wrap}
+body.ost-academy .ac-chapter-overview .ac-chapters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.ost-academy .ac-chapter-overview .ac-chapter{min-height:68px;display:flex;align-items:center;justify-content:flex-start;gap:14px;text-align:left;padding:12px 16px}
+body.ost-academy .ac-chapter-overview .ac-letter{font-size:24px}
+body.ost-academy .ac-archive-link{margin:18px 0;padding:14px;border:1px solid var(--ac-line);background:#fff;border-radius:10px;display:flex;justify-content:space-between}
+body.ost-academy .ac-group-list{border:1px solid var(--ac-line);border-radius:13px;background:#fff;overflow:hidden;margin-bottom:20px}
+body.ost-academy .ac-group-list .ac-record{border:0;border-bottom:1px solid var(--ac-line);border-radius:0;box-shadow:none}
+body.ost-academy .ac-group-list .ac-record:last-child{border-bottom:0}
+body.ost-academy .ac-group-list .ac-record-icon{background:transparent;width:30px;flex-basis:30px}
+body.ost-academy .ac-group-list .ac-record-link{align-items:flex-start;padding:17px 12px}
+body.ost-academy .ac-editor-dialog .ost576-modal{max-width:1080px!important;background:#f7f8fa!important;padding:0!important}
+body.ost-academy .ac-editor-dialog .ost576-modal>header{position:sticky;top:0;background:#fff;z-index:5;padding:16px 22px!important;border-bottom:1px solid #dfe3e8;margin:0!important}
+body.ost-academy .ac-editor-dialog .ost576-form{padding:18px 22px!important;gap:13px!important}
+body.ost-academy .ac-editor-dialog .ost583-modal-rich{background:#e8ebef;border:1px solid #d7dce2;border-radius:10px;overflow:hidden}
+body.ost-academy .ac-editor-dialog .ost573-toolbar{display:flex!important;flex-wrap:wrap;align-items:center;gap:5px!important;background:#fff!important;padding:9px!important;margin:0!important;border-bottom:1px solid #d7dce2;position:sticky!important;top:0;z-index:2}
+body.ost-academy .ac-editor-dialog .ost573-toolbar :is(button,select){min-height:34px!important;width:auto!important;min-width:32px!important;padding:5px 8px!important;font-size:12px!important;background:#fff!important;color:#263745!important;border:1px solid #dfe3e8!important;border-radius:5px!important}
+body.ost-academy .ac-editor-dialog .ost573-toolbar button:hover{background:#fcebed!important;color:#bd2531!important}
+body.ost-academy .ac-editor-dialog .ost573-toolbar input[type=color]{width:28px!important;height:24px!important;padding:0!important}
+body.ost-academy .ac-editor-dialog .ost573-toolbar label{display:flex!important;align-items:center;gap:4px!important;font-size:11px!important}
+body.ost-academy .ac-editor-dialog .ost573-editable{min-height:340px!important;max-height:none!important;margin:16px auto!important;width:min(94%,820px)!important;background:#fff!important;padding:28px!important;border:1px solid #dfe3e8!important;border-radius:3px!important;box-shadow:0 2px 6px #2637450b;line-height:1.65!important;overflow-wrap:anywhere;box-sizing:border-box}
+body.ost-academy .ac-rt-sep{width:1px;height:24px;background:#dfe3e8;margin:0 2px}
+body.ost-academy .ac-editor-advanced{background:#fff;border:1px solid #dfe3e8;border-radius:10px;padding:12px 15px;min-width:0}
+body.ost-academy .ac-editor-advanced>summary{cursor:pointer;font-weight:650;font-size:14px;color:#263745}
+body.ost-academy .ac-editor-advanced[open]>summary{margin-bottom:14px}
+body.ost-academy .ac-editor-advanced .ost583-modal-field{margin:10px 0}
+body.ost-academy .ac-editor-dialog .ost576-form-actions{position:sticky;bottom:0;background:#fff;padding:12px!important;border:1px solid #dfe3e8;border-radius:8px;z-index:4}
+body.ost-academy :is(.ac-rich,.ost573-editable) table{border-collapse:collapse;width:100%;margin:12px 0;table-layout:fixed}
+body.ost-academy :is(.ac-rich,.ost573-editable) :is(td,th){border:1px solid #cbd3da;padding:8px;overflow-wrap:anywhere;vertical-align:top}
+body.ost-academy :is(.ac-rich,.ost573-editable) th{background:#f0f3f5;text-align:left}
+body.ost-academy :is(.ac-rich,.ost573-editable) img{max-width:100%;height:auto}
+@media(max-width:640px){body.ost-academy .ac-chapter-overview .ac-chapters{grid-template-columns:1fr}body.ost-academy .ac-editor-dialog .ost576-form{padding:12px!important}body.ost-academy .ac-editor-dialog .ost573-editable{padding:14px!important;min-height:260px!important}body.ost-academy .ac-editor-dialog .ost576-modal>header{padding:12px!important}}
+body.ost-academy .ac-editor-dialog .ost583-modal-field>select{border:1px solid #c8d2dc!important;border-radius:8px!important;background:#fff!important;padding:9px 10px!important;min-height:40px!important;color:#263745!important}
+body.ost-academy .ac-editor-dialog textarea[name=summary],body.ost-academy .ac-editor-dialog textarea[name=academySummary]{min-height:68px!important;height:68px!important}
