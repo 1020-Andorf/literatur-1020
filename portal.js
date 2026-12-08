@@ -1,6 +1,7 @@
 /* OST 1020 · lesbar formatierter Anwendungsstand 560. Fachlogik unveraendert. */
 (() => {
     const page = document.body.dataset.page || 'home', API = (window.WISSEN_API_URL || '').replace(/\/$/, ''), LS = 'ost1020-v342-', D = window.OST1020_DATA || {};
+    const academyActive = !!window.OSTAcademy && ['home','practice','wissen','changes'].includes(page);
     const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
     const clone = v => JSON.parse(JSON.stringify(v ?? [])), arr = v => Array.isArray(v) ? v : String(v || '').split(/\n|;/).map(s => s.trim()).filter(Boolean);
     const svg = {
@@ -119,7 +120,7 @@
                         return;
                     }
                 }
-                const parents = { topics: 'index.html', wissen: 'index.html', training: 'index.html', events: 'index.html', modules: 'wissen.html', news: 'index.html', meetings: 'index.html', editor: 'index.html', differential: 'wissen.html', algorithms: 'wissen.html', literature: 'wissen.html', guidelines: 'wissen.html', abcde: 'wissen.html', changes: 'index.html', skills: 'training.html', guide: 'training.html', faq: 'training.html' };
+                const parents = { topics: 'wissen.html', wissen: 'index.html', training: 'praxisanleiter.html', events: 'index.html', modules: 'wissen.html', news: 'index.html', meetings: 'index.html', editor: 'index.html', differential: 'wissen.html', algorithms: 'wissen.html', literature: 'wissen.html', guidelines: 'wissen.html', abcde: 'wissen.html', changes: 'index.html', skills: 'training.html', guide: 'training.html', faq: 'training.html' };
                 location.href = parents[page] || 'index.html';
             };
         }
@@ -575,7 +576,7 @@
             return; const n = active[+b.dataset.news]; if (n)
             open(n.title, `<section class="overlay-section news-detail"><div class="ost-news-rich">${renderModuleText(n.text || '')}</div></section>`, { news: true }); });
     }
-    const MODULE_TYPES = { "pharm": { "title": "Pharmakologie", "icon": "⚕️", "area": "wissen" }, "anatomy": { "title": "Anatomie & Physiologie", "icon": "🫀", "area": "wissen" }, "befund": { "title": "Befundwörterbuch", "icon": "📖", "area": "wissen" }, "mpg": { "title": "MPG-Informationen", "icon": "🩺", "area": "training" }, "checklists": { "title": "Übungschecklisten", "icon": "📄", "area": "training" }, "material-checklists": { "title": "Checklisten", "icon": "📄", "area": "materialien" } };
+    const MODULE_TYPES = { "learning": { "title": "ABCDE-Lerneinheiten", "icon": "📖", "area": "wissen" }, "pharm": { "title": "Pharmakologie", "icon": "⚕️", "area": "wissen" }, "anatomy": { "title": "Anatomie & Physiologie", "icon": "🫀", "area": "wissen" }, "befund": { "title": "Befundwörterbuch", "icon": "📖", "area": "wissen" }, "mpg": { "title": "MPG-Informationen", "icon": "🩺", "area": "training" }, "checklists": { "title": "Übungschecklisten", "icon": "📄", "area": "training" }, "material-checklists": { "title": "Checklisten", "icon": "📄", "area": "materialien" } };
     const MODULE_ICON_OPTIONS = ['', '⚕️', '💉', '🫀', '🫁', '🧠', '🩺', '📖', '📄', '🧪', '🔬', '🧬', '⚡', '🖥️', '🧰', '🦠', '💧', '❤️', '🦴', '👶'];
     function moduleItemIcon(item, slug) {
         const saved = String(item?.icon || '').trim();
@@ -1485,7 +1486,7 @@
         });
       }finally{ost574Decorating=false;}
     }
-    if(ost574Config[location.pathname.split('/').pop()] && !['training.html','materialien.html','skilltraining.html'].includes(location.pathname.split('/').pop())){
+    if(!academyActive && ost574Config[location.pathname.split('/').pop()] && !['training.html','materialien.html','skilltraining.html'].includes(location.pathname.split('/').pop())){
       const obs=new MutationObserver(()=>{if(!ost574Decorating)ost574Decorate();});
       obs.observe(document.querySelector('[data-main]')||document.body,{childList:true,subtree:true});
       setTimeout(ost574Decorate,100);
@@ -3933,6 +3934,20 @@
     // ------------------------------------------------------------------------
     async function init() {
         ost576SyncEdit();
+        if (academyActive) {
+            chrome();
+            await window.OSTAcademy.start({API,D,renderModuleText,ost570CleanHtml,ost576Modal,ost574Pin,ost576ToggleEdit,ost576IsEditing,uploadMedia,showFeedback,ost573Toolbar,ost573BindRich}, page);
+            return;
+        }
+        // Existing URLs remain usable. Old deep links with a concrete legacy record stay intact.
+        const academyParams = new URLSearchParams(location.search);
+        if (page === 'topics' && !academyParams.has('thema') && !academyParams.has('eintrag')) { location.replace('wissen.html'); return; }
+        if (page === 'training' && (!academyParams.has('typ') || academyParams.get('typ') === 'checklists')) { location.replace('praxisanleiter.html?tab=checklisten' + location.hash); return; }
+        if (page === 'literature' || page === 'guidelines') {
+            const dest = new URLSearchParams({tab:'literatur',typ:page==='guidelines'?'guidelines':'articles'});
+            if(academyParams.has('id'))dest.set('id',academyParams.get('id'));
+            location.replace('wissen.html?'+dest.toString()); return;
+        }
         chrome();
         syncHeaderTitle();
         rememberPage();
